@@ -1,0 +1,122 @@
+@model TicketManagement.UI.ViewModels.TicketViewModel
+@{
+    ViewData["Title"] = "Ticket Details";
+}
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h3 class="card-title">Ticket Details - #@Model.TicketID</h3>
+        <div class="float-right">
+            <span class="badge @(Model.Status == "Open" ? "badge-light" : 
+                                                   Model.Status == "Resolved" ? "badge-success" : 
+                                                   Model.Status == "Closed" ? "badge-secondary" : "badge-info")">
+                @Model.Status
+            </span>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>Customer Information</h5>
+                <table class="table table-bordered">
+                    <tr>
+                        <th width="30%">Full Name:</th>
+                        <td>@Model.FullName</td>
+                    </tr>
+                    <tr>
+                        <th>Mobile Number:</th>
+                        <td>@Model.MobileNumber</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>@Model.Email</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="col-md-6">
+                <h5>Ticket Information</h5>
+                <table class="table table-bordered">
+                    <tr>
+                        <th width="30%">Issue Type:</th>
+                        <td>
+                            @if (Model.IssueTypes != null)
+                            {
+                                var issueType = Model.IssueTypes.FirstOrDefault(i => i.IssueTypeID == Model.IssueTypeID);
+                                @(issueType?.IssueTypeName ?? "N/A")
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Priority:</th>
+                        <td>
+                            <span class="badge @(Model.Priority == "High" ? "badge-danger" : 
+                                                                                   Model.Priority == "Medium" ? "badge-warning" : "badge-success")">
+                                @Model.Priority
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Created Date:</th>
+                        <td>@Model.CreatedDate</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h5>Description</h5>
+                <div class="card">
+                    <div class="card-body">
+                        <p style="white-space: pre-line;">@Model.Description</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer">
+        <div class="btn-group" role="group">
+            <a asp-action="Edit" asp-route-id="@Model.TicketID" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit Ticket
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-list"></i> Back to List
+            </a>
+            <button type="button" class="btn btn-info" onclick="window.print()">
+                <i class="fas fa-print"></i> Print
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Log (Optional Enhancement) -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5>Ticket Activity</h5>
+    </div>
+    <div class="card-body">
+        <ul class="list-unstyled">
+            <li class="media mb-3">
+                <div class="mr-3">
+                    <i class="fas fa-ticket-alt fa-2x text-primary"></i>
+                </div>
+                <div class="media-body">
+                    <h6 class="mt-0 mb-1">Ticket Created</h6>
+                    <p class="text-muted">@Model.CreatedDate</p>
+                </div>
+            </li>
+            <li class="media">
+                <div class="mr-3">
+                    <i class="fas fa-info-circle fa-2x text-info"></i>
+                </div>
+                <div class="media-body">
+                    <h6 class="mt-0 mb-1">Current Status</h6>
+                    <p class="text-muted">@Model.Status - Last updated</p>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>

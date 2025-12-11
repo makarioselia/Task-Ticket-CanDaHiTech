@@ -1,0 +1,179 @@
+@model TicketManagement.UI.ViewModels.TicketViewModel
+@{
+    ViewData["Title"] = "Edit Ticket";
+}
+
+<h1>Edit Ticket #@Model.TicketID</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit" id="editTicketForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="TicketID" />
+
+            <div class="form-group">
+                <label asp-for="FullName" class="control-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="MobileNumber" class="control-label"></label>
+                        <input asp-for="MobileNumber" class="form-control" />
+                        <span asp-validation-for="MobileNumber" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="Email" class="control-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="IssueTypeID" class="control-label"></label>
+                        <select asp-for="IssueTypeID" class="form-control"
+                            asp-items="@(new SelectList(Model.IssueTypes, "IssueTypeID", "IssueTypeName"))">
+                            <option value="">-- Select Issue Type --</option>
+                        </select>
+                        <span asp-validation-for="IssueTypeID" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label asp-for="Priority" class="control-label"></label>
+                        <select asp-for="Priority" class="form-control"
+                            asp-items="@(new SelectList(Model.PriorityOptions))">
+                            <option value="">-- Select Priority --</option>
+                        </select>
+                        <span asp-validation-for="Priority" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label"></label>
+                        <select asp-for="Status" class="form-control"
+                            asp-items="@(new SelectList(Model.StatusOptions))">
+                            <option value="">-- Select Status --</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Created Date:</strong> @Model.CreatedDate (Cannot be modified)
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <a asp-action="Details" asp-route-id="@Model.TicketID" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <a asp-action="Index" class="btn btn-info">
+                    <i class="fas fa-list"></i> Back to List
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Ticket Information</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <strong>Ticket ID:</strong> #@Model.TicketID
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Created:</strong> @Model.CreatedDate
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Current Status:</strong>
+                        <span class="badge @(Model.Status == "Open" ? "badge-primary" : 
+                                                                           Model.Status == "Resolved" ? "badge-success" : 
+                                                                           Model.Status == "Closed" ? "badge-secondary" : "badge-info")">
+                            @Model.Status
+                        </span>
+                    </li>
+                </ul>
+
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Note:</strong> Created date cannot be modified.
+                    All other fields can be updated as needed.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+            // Disable Created Date field
+            $('input[name="CreatedDate"]').prop('disabled', true);
+
+            // Form validation
+            $('#editTicketForm').validate({
+                rules: {
+                    FullName: "required",
+                    MobileNumber: {
+                        required: true,
+                        minlength: 10
+                    },
+                    Email: {
+                        required: true,
+                        email: true
+                    },
+                    IssueTypeID: "required",
+                    Description: {
+                        required: true,
+                        minlength: 10
+                    },
+                    Priority: "required",
+                    Status: "required"
+                },
+                messages: {
+                    FullName: "Please enter full name",
+                    MobileNumber: {
+                        required: "Please enter mobile number",
+                        minlength: "Mobile number must be at least 10 digits"
+                    },
+                    Email: {
+                        required: "Please enter email address",
+                        email: "Please enter a valid email address"
+                    },
+                    IssueTypeID: "Please select issue type",
+                    Description: {
+                        required: "Please enter description",
+                        minlength: "Description must be at least 10 characters"
+                    },
+                    Priority: "Please select priority",
+                    Status: "Please select status"
+                }
+            });
+        });
+    </script>
+}

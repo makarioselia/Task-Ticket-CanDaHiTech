@@ -1,0 +1,142 @@
+@model TicketManagement.UI.ViewModels.TicketViewModel
+@{
+    ViewData["Title"] = "Create New Ticket";
+}
+
+<h1>Create New Ticket</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" id="createTicketForm">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label asp-for="FullName" class="control-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="MobileNumber" class="control-label"></label>
+                        <input asp-for="MobileNumber" class="form-control" placeholder="+20 123 456 7890" />
+                        <span asp-validation-for="MobileNumber" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="Email" class="control-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="customer@example.com" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="IssueTypeID" class="control-label"></label>
+                        <select asp-for="IssueTypeID" class="form-control"
+                            asp-items="@(new SelectList(Model.IssueTypes, "IssueTypeID", "IssueTypeName"))">
+                            <option value="">-- Select Issue Type --</option>
+                        </select>
+                        <span asp-validation-for="IssueTypeID" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="Priority" class="control-label"></label>
+                        <select asp-for="Priority" class="form-control"
+                            asp-items="@(new SelectList(Model.PriorityOptions))">
+                            <option value="">-- Select Priority --</option>
+                        </select>
+                        <span asp-validation-for="Priority" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="5"
+                    placeholder="Please provide detailed description of the issue..."></textarea>
+                <small class="form-text text-muted">Minimum 10 characters required</small>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Create Ticket
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Tips for Creating Tickets</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-info-circle text-primary"></i> Provide clear contact information</li>
+                    <li><i class="fas fa-info-circle text-primary"></i> Select appropriate issue type</li>
+                    <li><i class="fas fa-info-circle text-primary"></i> Use detailed descriptions</li>
+                    <li><i class="fas fa-info-circle text-primary"></i> Set correct priority level</li>
+                </ul>
+                <div class="alert alert-info">
+                    <strong>Priority Guidelines:</strong><br>
+                    <strong>High:</strong> Critical issues affecting business<br>
+                    <strong>Medium:</strong> Important but not urgent<br>
+                    <strong>Low:</strong> Minor issues or requests
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+            // Client-side validation enhancement
+            $('#createTicketForm').on('submit', function (e) {
+                if (!$(this).valid()) {
+                    e.preventDefault();
+                    // Show all validation messages
+                    $('.text-danger').show();
+                }
+            });
+
+            // Character count for description
+            $('#Description').on('input', function () {
+                var length = $(this).val().length;
+                var minLength = 10;
+
+                if (length < minLength) {
+                    $(this).addClass('is-invalid').removeClass('is-valid');
+                } else {
+                    $(this).removeClass('is-invalid').addClass('is-valid');
+                }
+
+                // Update counter
+                $('#charCount').text(length + ' characters');
+            });
+
+            // Phone number formatting (optional)
+            $('#MobileNumber').on('blur', function () {
+                var phone = $(this).val().replace(/\D/g, '');
+                if (phone.length >= 10) {
+                    // Format as Egyptian number: +20 XXX XXX XXXX
+                    var formatted = '+20 ' + phone.substr(2, 3) + ' ' + phone.substr(5, 3) + ' ' + phone.substr(8);
+                    $(this).val(formatted);
+                }
+            });
+        });
+    </script>
+}
