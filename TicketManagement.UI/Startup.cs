@@ -1,8 +1,12 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using TicketManagement.BLL;
+using TicketManagement.DAL;
+using TicketManagement.Models;
 
 namespace TicketManagement.UI
 {
@@ -25,6 +29,12 @@ namespace TicketManagement.UI
             // Register DAL and BLL with dependency injection
             services.AddScoped<TicketManagement.DAL.TicketDAL>();
             services.AddScoped<TicketManagement.BLL.TicketBLL>();
+            services.AddScoped<TicketDAL>();
+
+            services.AddScoped<IValidator<CustomerTicket>, CustomerTicketValidator>();
+            services.AddScoped<IValidator<CustomerTicket>, UpdateCustomerTicketValidator>();
+
+            services.AddScoped<TicketBLL>();
 
             services.AddSession();
         }
